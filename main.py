@@ -1,5 +1,6 @@
 from src.manager import Manager
 from src.models import Parameters
+import sys
 
 
 def print_section_header(title: str):
@@ -64,10 +65,61 @@ def display_tenants(manager):
 
 
 if __name__ == '__main__':
+
+    # Sprawdzenie liczby argumentów
+    if len(sys.argv) != 4:
+        print("Usage: python main.py <apartment_key> <year> <month>")
+        sys.exit(1)
+
+    apartment_key = sys.argv[1]
+
+    # Konwersja argumentów na liczby całkowite
+    try:
+        year = int(sys.argv[2])
+        month = int(sys.argv[3])
+    except ValueError:
+        print("Error: Year and month must be integers.")
+        sys.exit(1)
+
+    # Sprawdzenie poprawności miesiąca
+    if not 1 <= month <= 12:
+        print("Error: Month must be between 1 and 12.")
+        sys.exit(1)
+
     parameters = Parameters()
     manager = Manager(parameters)
 
-    display_apartments(manager)
-    display_tenants(manager)
-    
+    # Pobranie rozliczenia mieszkania
+    settlement = manager.get_settlement(
+        apartment_key, year, month
+    )
+
+    if settlement is None:
+        print("Error: Apartment not found.")
+        sys.exit(1)
+
+    # Wyświetlenie rozliczenia mieszkania
+    print_section_header("APARTMENT SETTLEMENT")
+
+    print(f"Apartment: {apartment_key}")
+    print(f"Year: {year}")
+    print(f"Month: {month}")
+    print(f"Total costs: {format_currency(settlement.total_due_pln)}")
+
+    # Wygenerowanie rozliczeń lokatorów
+    tenants_settlements = manager.create_tenants_settlements(
+        settlement
+    )
+
+    print_subsection_header("Tenants settlements")
+
+    if tenants_settlements:
+        for tenant in tenants_settlements:
+            print(
+                f"{tenant.tenant}: "
+                f"{format_currency(tenant.total_due_pln)}"
+            )
+    else:
+        print("No tenants found.")
+
     print(f"\n{'=' * 70}\n")

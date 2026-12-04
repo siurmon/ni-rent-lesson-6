@@ -1,5 +1,7 @@
 from src.models import Apartment, Bill, Parameters, Tenant, TenantSettlement, Transfer, ApartmentSettlement
 from typing import List, Tuple
+from decimal import Decimal, ROUND_HALF_UP
+from datetime import date
 
 class Manager:
     def __init__(self, parameters: Parameters):
@@ -70,5 +72,56 @@ class Manager:
                 total_due_pln=apartment_settlement.total_due_pln / len(tenants_in_apartment)
             )
         for tenant in tenants_in_apartment ] 
-    
-    
+
+    def get_debtors(self, apartment_key: str,
+                    month: int, year: int) -> list[Tenant]:
+
+        if not 1 <= month <= 12:
+            raise ValueError("Month must be between 1 and 12")
+
+        debtors = []
+
+        for tenant_key, tenant in self.tenants.items():
+
+            if tenant.apartment != apartment_key:
+                continue
+
+            total_paid = sum(
+                transfer.amount_pln
+                for transfer in self.transfers
+                if transfer.tenant == tenant_key
+                and transfer.settlement_year == year
+                and transfer.settlement_month == month
+            )
+
+            if total_paid < tenant.rent_pln:
+                debtors.append(tenant)
+
+        return debtors
+
+    def get_annual_summary(
+        self, apartment_key: str, year: int
+    ) -> float | None:
+
+        return self.get_apartment_costs(
+            apartment_key, year=year
+        )
+
+    def get_tax(self, year: int, month: int, tax_rate: float) -> int:
+        if not 1 <= month <= 12:
+            raise ValueError("Month must be between 1 and 12")
+
+        total_income = Decimal("0")
+
+        for transfer in self.transfers:
+            transfer_date = date.fromisoformat(transfer.date)
+
+            if transfer_date.year == year and transfer_date.month == month:
+                total_income += Decimal(str(transfer.amount_pln))
+
+        tax = total_income * Decimal(str(tax_rate))
+
+        return int(tax.quantize(
+            Decimal("1"), rounding=ROUND_HALF_UP
+        ))
+

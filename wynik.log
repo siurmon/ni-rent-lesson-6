@@ -1,0 +1,27 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0 -- /usr/local/py-utils/venvs/pytest/bin/python
+cachedir: .pytest_cache
+rootdir: /workspaces/ni-rent-lesson-6
+plugins: platformdirs-4.14.0, anyio-4.15.1
+collecting ... collected 18 items
+
+tests/test_complex_integration.py::test_apartment_costs PASSED           [  5%]
+tests/test_complex_integration.py::test_apartment_costs_with_optional_parameters PASSED [ 11%]
+tests/test_complex_integration.py::test_settlement_creation PASSED       [ 16%]
+tests/test_complex_integration.py::test_tenants_settlements_creation PASSED [ 22%]
+tests/test_functional.py::test_settlement_cost_integrity PASSED          [ 27%]
+tests/test_functional.py::test_get_debtors PASSED                        [ 33%]
+tests/test_functional.py::test_get_tax PASSED                            [ 38%]
+tests/test_functional.py::test_get_tax_different_month PASSED            [ 44%]
+tests/test_functional.py::test_get_tax_no_transfers PASSED               [ 50%]
+tests/test_functional.py::test_get_tax_different_rate PASSED             [ 55%]
+tests/test_functional.py::test_get_tax_invalid_month PASSED              [ 61%]
+tests/test_integration.py::test_load_data PASSED                         [ 66%]
+tests/test_integration.py::test_tenants_in_manager PASSED                [ 72%]
+tests/test_integration.py::test_if_tenants_have_valid_apartment_keys PASSED [ 77%]
+tests/test_unit.py::test_apartment_fields PASSED                         [ 83%]
+tests/test_unit.py::test_apartment_from_dict PASSED                      [ 88%]
+tests/test_unit.py::test_tenant_fields PASSED                            [ 94%]
+tests/test_unit.py::test_tenant_from_dict PASSED                         [100%]
+
+============================== 18 passed in 0.16s ==============================
